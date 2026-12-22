@@ -1,15 +1,15 @@
 <?xml version="1.0"?>
 <Container version="2">
   <Name>AssetManager</Name>
-  <Repository>entree3k/assetmanager:latest</Repository>
-  <Registry>https://hub.docker.com/r/entree3k/assetmanager</Registry>
+  <Repository>entree3000/assetmanager:latest</Repository>
+  <Registry>https://hub.docker.com/r/entree3000/assetmanager</Registry>
   <Network>bridge</Network>
   <Privileged>false</Privileged>
   <Support>https://github.com/Entree3k/AssetManager/issues</Support>
   <Project>https://github.com/Entree3k/AssetManager</Project>
   <Overview>Finds and saves local media assets for your Plex or Jellyfin library: posters, backgrounds, clear logos, season posters, theme music, trailers and episode title cards, written straight into your media folders so the server picks them up.&#xD;
 &#xD;
-Mount your media at the same path your Plex/Jellyfin container uses (e.g. /data) and no path mapping is needed. Otherwise set the mapping in the app under Settings, Library.&#xD;
+Point Movies and TV Shows at your media folders, using the same container paths your Plex/Jellyfin container uses (e.g. /movies and /tv) so the app finds every title's folder with no extra setup. If the paths differ, add a folder mapping during the app's first-run setup.&#xD;
 &#xD;
 Set a password: the web UI can read your media server token.</Overview>
   <Category>MediaApp:Video MediaApp:Music Tools:Utilities</Category>
@@ -19,9 +19,11 @@ Set a password: the web UI can read your media server token.</Overview>
   <ExtraParams/>
   <PostArgs/>
   <Config Name="WebUI Port" Target="8745" Default="8745" Mode="tcp" Description="Port for the web interface." Type="Port" Display="always" Required="true" Mask="false">8745</Config>
-  <Config Name="Media" Target="/data" Default="/mnt/user/data" Mode="rw" Description="Your media share. Use the same container path as your Plex/Jellyfin container to skip path mapping. Needs write access: assets are saved beside your media." Type="Path" Display="always" Required="true" Mask="false">/mnt/user/data</Config>
+  <Config Name="AppData" Target="/config" Default="/mnt/user/appdata/assetmanager" Mode="rw" Description="Where the app keeps its settings, library database, cookies.txt, logs and image cache. Created on first start if it doesn&apos;t exist." Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/assetmanager</Config>
+  <Config Name="Movies" Target="/movies" Default="/mnt/user/data/media/movies" Mode="rw" Description="Your movies folder. Assets are saved beside each movie, so this needs write access. Set the Container Path to the same path your Plex/Jellyfin container uses for movies, and no folder mapping is needed in the app." Type="Path" Display="always" Required="true" Mask="false">/mnt/user/data/media/movies</Config>
+  <Config Name="TV Shows" Target="/tv" Default="/mnt/user/data/media/tv" Mode="rw" Description="Your TV shows folder. Same as Movies: use the Container Path your Plex/Jellyfin container uses for TV." Type="Path" Display="always" Required="true" Mask="false">/mnt/user/data/media/tv</Config>
+  <Config Name="Music" Target="/music" Default="" Mode="rw" Description="Optional: your music folder, for artist and album artwork. Leave empty to skip." Type="Path" Display="always" Required="false" Mask="false"></Config>
   <Config Name="Password" Target="ASSETMANAGER_PASSWORD" Default="" Description="Web UI password (any user name). Strongly recommended." Type="Variable" Display="always" Required="false" Mask="true"/>
-  <Config Name="AppData" Target="/config" Default="/mnt/user/appdata/asset-manager" Mode="rw" Description="Settings, library database, cookies.txt, logs and image cache." Type="Path" Display="advanced" Required="true" Mask="false">/mnt/user/appdata/asset-manager</Config>
   <Config Name="PUID" Target="PUID" Default="99" Description="User ID files are written as (99 = nobody)." Type="Variable" Display="advanced" Required="true" Mask="false">99</Config>
   <Config Name="PGID" Target="PGID" Default="100" Description="Group ID files are written as (100 = users)." Type="Variable" Display="advanced" Required="true" Mask="false">100</Config>
   <Config Name="UMASK" Target="UMASK" Default="002" Description="Permissions mask for new files." Type="Variable" Display="advanced" Required="false" Mask="false">002</Config>
