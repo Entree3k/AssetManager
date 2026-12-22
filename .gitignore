@@ -1,0 +1,26 @@
+# user data (lives in the app data folder now; legacy copies stay local)
+config/config.json
+config/*.tmp
+media_index*.json
+records/
+cookies.txt
+yt-dlp-cache/
+*.bak*
+
+# python
+__pycache__/
+*.pyc
+.pytest_cache/
+build/
+dist/
+*.spec
+
+# app
+app/node_modules/
+app/dist/
+app/src-tauri/target/
+app/src-tauri/binaries/
+app/src-tauri/gen/
+
+# release build output (copied from app/src-tauri/target)
+release/

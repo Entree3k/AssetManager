@@ -1,0 +1,95 @@
+# Desktop installers for Windows, macOS and Linux via scripts/build.py.
+# PyInstaller and Tauri can't cross-compile, so each platform builds on its own runner.
+# Every run keeps the installers as workflow artifacts; a "v*" tag also attaches
+# them to a GitHub Release (draft, so you can review it before publishing).
+name: desktop
+on:
+  push:
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt -r requirements-dev.txt
+      - run: python -m pytest -q
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - run: npm ci && npm run check
+        working-directory: app
+
+  build:
+    needs: test
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, triple: x86_64-pc-windows-msvc, name: windows-x64 }
+          - { os: macos-latest, triple: aarch64-apple-darwin, name: macos-apple-silicon }
+          - { os: macos-15-intel, triple: x86_64-apple-darwin, name: macos-intel }
+          # 22.04: the oldest supported glibc, so the AppImage/.deb run on more distros.
+          - { os: ubuntu-22.04, triple: x86_64-unknown-linux-gnu, name: linux-x64 }
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Linux build dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: app/src-tauri
+
+      - run: pip install -r requirements.txt -r requirements-dev.txt
+
+      # Bundled so YouTube works without users installing a JavaScript runtime.
+      - name: Fetch Deno
+        run: |
+          curl -fsSL -o deno.zip "https://github.com/denoland/deno/releases/latest/download/deno-${{ matrix.triple }}.zip"
+          ext=""; [ "$RUNNER_OS" = "Windows" ] && ext=".exe"
+          mkdir -p app/src-tauri/binaries
+          python -c "import sys, zipfile; z = zipfile.ZipFile('deno.zip'); open(sys.argv[1], 'wb').write(z.read('deno' + sys.argv[2]))" \
+            "app/src-tauri/binaries/deno-${{ matrix.triple }}$ext" "$ext"
+          chmod +x "app/src-tauri/binaries/deno-${{ matrix.triple }}$ext"
+
+      - run: python scripts/build.py
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: asset-manager-${{ matrix.name }}
+          path: release/installers/*
+          if-no-files-found: error
+
+      - name: Attach to release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          draft: true
+          files: release/installers/*
+
+    permissions:
+      contents: write

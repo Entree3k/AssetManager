@@ -1,0 +1,7 @@
+requests
+plexapi
+yt-dlp
+# YouTube challenge solver scripts for yt-dlp (needs Deno or Node.js at runtime)
+yt-dlp-ejs
+Pillow
+keyring
