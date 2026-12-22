@@ -6,6 +6,6 @@ umask "${UMASK:-002}"
 if [ "$(id -u)" = "0" ]; then
   mkdir -p "$ASSETMANAGER_DATA"
   chown "$PUID:$PGID" "$ASSETMANAGER_DATA"
-  exec setpriv --reuid="$PUID" --regid="$PGID" --clear-groups python /opt/assetmanager/web.py
+  exec su-exec "$PUID:$PGID" python /opt/assetmanager/web.py
 fi
 exec python /opt/assetmanager/web.py
