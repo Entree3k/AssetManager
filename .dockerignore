@@ -1,0 +1,15 @@
+**/__pycache__
+**/*.pyc
+.pytest_cache
+app/node_modules
+app/dist
+app/src-tauri
+config
+records
+media_index*.json
+cookies.txt
+yt-dlp-cache
+release
+build
+dist
+tests
