@@ -1,8 +1,8 @@
 <?xml version="1.0"?>
 <Container version="2">
   <Name>AssetManager</Name>
-  <Repository>entree3k/assetmanager:latest</Repository>
-  <Registry>https://hub.docker.com/r/entree3k/assetmanager</Registry>
+  <Repository>entree3000/assetmanager:latest</Repository>
+  <Registry>https://hub.docker.com/r/entree3000/assetmanager</Registry>
   <Network>bridge</Network>
   <Privileged>false</Privileged>
   <Support>https://github.com/Entree3k/AssetManager/issues</Support>

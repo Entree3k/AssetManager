@@ -380,7 +380,9 @@ def main() -> None:
     if not PASSWORD:
         log.warning("ASSETMANAGER_PASSWORD is not set: anyone who can reach port %s can use the app "
                     "and read your media server token.", port)
-    log.info("Asset Manager is listening on http://0.0.0.0:%s", port)
+    # The container's own address means nothing to a browser; say what to open.
+    log.info("Asset Manager is running: open http://<this machine's IP>:%s "
+             "(the port you published with -p, if different)", port)
     try:
         httpd.serve_forever()
     except KeyboardInterrupt:
