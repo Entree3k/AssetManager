@@ -31,6 +31,7 @@ def server(tmp_path, monkeypatch):
     (ui / "index.html").write_text("<html>ui</html>")
     monkeypatch.setattr(web, "UI_DIR", ui.resolve())
     monkeypatch.setattr(web, "PASSWORD", "")
+    monkeypatch.setattr(web, "USERNAME", "")
     app = FakeApp()
     handler = type("H", (web.Handler,), {"app": app})
     httpd = ThreadingHTTPServer(("127.0.0.1", 0), handler)
@@ -76,6 +77,16 @@ def test_password_required(server, monkeypatch):
     bad = base64.b64encode(b"x:wrong").decode()
     assert _req(base + "/", headers={"Authorization": f"Basic {bad}"})[0] == 401
     good = base64.b64encode(b"anyone:s3cret").decode()
+    assert _req(base + "/", headers={"Authorization": f"Basic {good}"})[0] == 200
+
+
+def test_username_required_when_set(server, monkeypatch):
+    base, _ = server
+    monkeypatch.setattr(web, "PASSWORD", "s3cret")
+    monkeypatch.setattr(web, "USERNAME", "admin")
+    other = base64.b64encode(b"anyone:s3cret").decode()
+    assert _req(base + "/", headers={"Authorization": f"Basic {other}"})[0] == 401
+    good = base64.b64encode(b"admin:s3cret").decode()
     assert _req(base + "/", headers={"Authorization": f"Basic {good}"})[0] == 200
 
 

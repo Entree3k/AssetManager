@@ -32,6 +32,8 @@ class AppState {
   booting = $state(true);
   bootError = $state<string | null>(null);
   searchOpen = $state(false);
+  /** Web build only: the open folder browser (lib/engine.ts pickFolder). */
+  folderPicker = $state<{ title: string; start: string; resolve: (path: string | null) => void } | null>(null);
   /** Remembered per kind so returning to the library keeps your place. */
   libraryState = $state<Record<string, { query: string; missing: string; sort: string; scroll: number }>>({});
   private toastId = 0;

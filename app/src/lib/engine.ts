@@ -113,7 +113,11 @@ export async function openUrl(url: string) {
 }
 
 export async function pickFolder(title: string, start?: string): Promise<string | null> {
-  if (inWeb) return window.prompt(`${title} (path inside the container)`, start || "") || null;
+  if (inWeb) {
+    // Browses the container's folders (components/FolderBrowser.svelte).
+    const { app } = await import("./state.svelte");
+    return new Promise((resolve) => (app.folderPicker = { title, start: start || "", resolve }));
+  }
   if (!inTauri) return null;
   const { open } = await import("@tauri-apps/plugin-dialog");
   const result = await open({ directory: true, title, defaultPath: start || undefined });

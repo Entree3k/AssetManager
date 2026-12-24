@@ -15,7 +15,7 @@ Set a password: the web UI can read your media server token.</Overview>
   <Category>MediaApp:Video MediaApp:Music Tools:Utilities</Category>
   <WebUI>http://[IP]:[PORT:8745]/</WebUI>
   <TemplateURL>https://raw.githubusercontent.com/Entree3k/AssetManager/HEAD/docker/unraid/asset-manager.xml</TemplateURL>
-  <Icon>https://raw.githubusercontent.com/Entree3k/AssetManager/HEAD/app/src-tauri/icons/128x128.png</Icon>
+  <Icon>https://raw.githubusercontent.com/Entree3k/AssetManager/HEAD/app/src-tauri/icons/icon.png</Icon>
   <ExtraParams/>
   <PostArgs/>
   <Config Name="WebUI Port" Target="8745" Default="8745" Mode="tcp" Description="Port for the web interface." Type="Port" Display="always" Required="true" Mask="false">8745</Config>
@@ -23,7 +23,8 @@ Set a password: the web UI can read your media server token.</Overview>
   <Config Name="Movies" Target="/movies" Default="/mnt/user/data/media/movies" Mode="rw" Description="Your movies folder. Assets are saved beside each movie, so this needs write access. Set the Container Path to the same path your Plex/Jellyfin container uses for movies, and no folder mapping is needed in the app." Type="Path" Display="always" Required="true" Mask="false">/mnt/user/data/media/movies</Config>
   <Config Name="TV Shows" Target="/tv" Default="/mnt/user/data/media/tv" Mode="rw" Description="Your TV shows folder. Same as Movies: use the Container Path your Plex/Jellyfin container uses for TV." Type="Path" Display="always" Required="true" Mask="false">/mnt/user/data/media/tv</Config>
   <Config Name="Music" Target="/music" Default="" Mode="rw" Description="Optional: your music folder, for artist and album artwork. Leave empty to skip." Type="Path" Display="always" Required="false" Mask="false"></Config>
-  <Config Name="Password" Target="ASSETMANAGER_PASSWORD" Default="" Description="Web UI password (any user name). Strongly recommended." Type="Variable" Display="always" Required="false" Mask="true"/>
+  <Config Name="Username" Target="ASSETMANAGER_USERNAME" Default="" Description="Optional web UI user name. Leave empty to accept any user name with the password." Type="Variable" Display="always" Required="false" Mask="false"/>
+  <Config Name="Password" Target="ASSETMANAGER_PASSWORD" Default="" Description="Web UI password. Strongly recommended: leave empty and anyone who can reach the port can use the app." Type="Variable" Display="always" Required="false" Mask="true"/>
   <Config Name="PUID" Target="PUID" Default="99" Description="User ID files are written as (99 = nobody)." Type="Variable" Display="advanced" Required="true" Mask="false">99</Config>
   <Config Name="PGID" Target="PGID" Default="100" Description="Group ID files are written as (100 = users)." Type="Variable" Display="advanced" Required="true" Mask="false">100</Config>
   <Config Name="UMASK" Target="UMASK" Default="002" Description="Permissions mask for new files." Type="Variable" Display="advanced" Required="false" Mask="false">002</Config>

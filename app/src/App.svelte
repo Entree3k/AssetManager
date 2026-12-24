@@ -2,6 +2,7 @@
   import { onMount } from "svelte";
   import { fade } from "svelte/transition";
   import EasterEggs from "./components/EasterEggs.svelte";
+  import FolderBrowser from "./components/FolderBrowser.svelte";
   import SearchPalette from "./components/SearchPalette.svelte";
   import Sidebar from "./components/Sidebar.svelte";
   import TitleBar from "./components/TitleBar.svelte";
@@ -104,6 +105,7 @@
     </div>
   {/if}
   {#if app.searchOpen}<SearchPalette />{/if}
+  {#if app.folderPicker}<FolderBrowser />{/if}
   <Toasts />
   <EasterEggs />
 </div>

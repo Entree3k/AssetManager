@@ -8,9 +8,10 @@
 
 Environment:
   ASSETMANAGER_PORT      listen port (default 8745)
-  ASSETMANAGER_PASSWORD  turns on HTTP Basic auth (any user name). Set it whenever
-                         the port is reachable by anyone but you: the UI can read
-                         your server token and write into your media folders.
+  ASSETMANAGER_PASSWORD  turns on HTTP Basic auth. Set it whenever the port is
+                         reachable by anyone but you: the UI can read your server
+                         token and write into your media folders.
+  ASSETMANAGER_USERNAME  optional user name the password goes with (any name if unset)
   ASSETMANAGER_UI        folder of the built UI (default app/dist)
   ASSETMANAGER_DATA      data folder (settings, database, cookies, image cache)
 """
@@ -42,6 +43,7 @@ log = logging.getLogger("web")
 ROOT = Path(__file__).resolve().parent
 UI_DIR = Path(os.environ.get("ASSETMANAGER_UI") or ROOT / "app" / "dist").resolve()
 PASSWORD = os.environ.get("ASSETMANAGER_PASSWORD", "")
+USERNAME = os.environ.get("ASSETMANAGER_USERNAME", "")
 MAX_BODY = 8 * 1024 * 1024
 MAX_REMOTE = 40 * 1024 * 1024
 CHUNK = 256 * 1024
@@ -192,10 +194,11 @@ class Handler(BaseHTTPRequestHandler):
         header = self.headers.get("Authorization", "")
         if header.startswith("Basic "):
             try:
-                _, _, given = base64.b64decode(header[6:]).decode("utf-8").partition(":")
+                user, _, given = base64.b64decode(header[6:]).decode("utf-8").partition(":")
             except (ValueError, UnicodeDecodeError):
                 return False
-            return hmac.compare_digest(given.encode(), PASSWORD.encode())
+            user_ok = not USERNAME or hmac.compare_digest(user.encode(), USERNAME.encode())
+            return hmac.compare_digest(given.encode(), PASSWORD.encode()) and user_ok
         return False
 
     def _send(self, status: int, body: bytes, mime: str, headers: dict | None = None) -> None:

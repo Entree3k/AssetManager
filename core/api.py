@@ -57,6 +57,7 @@ class Api:
             "config.save": self.config_save,
             "config.test": self.config_test,
             "fs.check": self.fs_check,
+            "fs.list": self.fs_list,
             "library.recent": self.library_recent,
             "library.items": self.library_items,
             "library.summary": self.library_summary,
@@ -226,6 +227,25 @@ class Api:
     def fs_check(self, params: dict) -> dict:
         path = params.get("path") or ""
         return {"exists": bool(path) and os.path.exists(path), "is_dir": bool(path) and os.path.isdir(path)}
+
+    def fs_list(self, params: dict) -> dict:
+        """Subfolders of a path, for the web UI's folder browser. With no path:
+        the folders mounted into the container (Unraid's /movies, /tv, …)."""
+        path = params.get("path") or ""
+        if not path:
+            data = os.path.realpath(paths.data_dir())
+            roots = [p for p in (os.path.join("/", e) for e in sorted(os.listdir("/")))
+                     if os.path.isdir(p) and os.path.ismount(p) and p not in ("/proc", "/sys", "/dev") and p != data]
+            return {"path": "", "parent": None, "dirs": roots or ["/"]}
+        try:
+            entries = sorted(os.listdir(path), key=str.lower)
+        except OSError as exc:
+            raise ApiError(f"Can't open {path}: {exc.strerror or exc}") from None
+        dirs = [os.path.join(path, e) for e in entries
+                if not e.startswith(".") and os.path.isdir(os.path.join(path, e))]
+        here = os.path.normpath(path)
+        parent = os.path.dirname(here)
+        return {"path": path, "parent": None if parent == here else parent, "dirs": dirs}
 
     # -------------------------------------------------------------- library
 

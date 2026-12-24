@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import io
 import json
+import os
 import threading
 import time
 
@@ -191,6 +192,17 @@ def test_api_info_and_unknown_command(engine):
     assert info["server"] == "plex" and info["configured"]
     with pytest.raises(api_module.ApiError):
         api.call("nope", {})
+
+
+def test_api_fs_list(engine, tmp_path):
+    api, _ = engine
+    (tmp_path / "media" / ".hidden").mkdir()
+    listed = api.call("fs.list", {"path": str(tmp_path / "media")})
+    assert [os.path.basename(d) for d in listed["dirs"]] == ["Movie 0", "Movie 1", "Movie 2"]
+    assert listed["parent"] == str(tmp_path)
+    assert api.call("fs.list", {})["dirs"]  # the mounts, or "/" when there are none
+    with pytest.raises(api_module.ApiError):
+        api.call("fs.list", {"path": str(tmp_path / "missing")})
 
 
 def test_api_recent_items_are_presented(engine):

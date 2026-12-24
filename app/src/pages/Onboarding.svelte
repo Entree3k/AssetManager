@@ -1,7 +1,7 @@
 <script lang="ts">
   import { ArrowLeft, ArrowRight, Check, CircleCheckBig, CircleX, FolderOpen, LoaderCircle, Plus, Trash } from "@lucide/svelte";
   import { fly } from "svelte/transition";
-  import { call, pickFolder } from "../lib/engine";
+  import { call, inWeb, pickFolder } from "../lib/engine";
   import { app } from "../lib/state.svelte";
   import { applyTheme } from "../lib/theme";
   import type { Config, Library, Server } from "../lib/types";
@@ -129,7 +129,7 @@
           {#each rows as row, i}
             <div class="map">
               <div class="with-btn">
-                <input class="input mono" bind:value={row.local} onblur={() => check(row)} placeholder={"\\\\NAS\\Media\\Movies"} spellcheck="false" />
+                <input class="input mono" bind:value={row.local} onblur={() => check(row)} placeholder={inWeb ? "/movies" : "\\\\NAS\\Media\\Movies"} spellcheck="false" />
                 <button class="btn icon" aria-label="Browse" onclick={async () => { const f = await pickFolder("Folder on this computer"); if (f) { row.local = f; check(row); } }}><FolderOpen size={16} /></button>
               </div>
               <span class="faint">⇄</span>
