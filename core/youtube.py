@@ -430,7 +430,7 @@ def download_youtube_video(url: str, output_stem: str | Path, settings: dict | N
     }, VIDEO_EXTS)
 
 
-PREVIEW_KEEP = 12  # previews kept on disk (most recent)
+PREVIEW_KEEP = 3  # previews kept on disk (most recent)
 _VIDEO_ID = re.compile(r"^[A-Za-z0-9_-]{11}$")
 
 
